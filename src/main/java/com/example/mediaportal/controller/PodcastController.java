@@ -5,6 +5,8 @@ import com.example.mediaportal.dto.EpisodeResponse;
 import com.example.mediaportal.dto.PodcastRequest;
 import com.example.mediaportal.dto.PodcastResponse;
 import com.example.mediaportal.service.PodcastService;
+import com.example.mediaportal.statistics.ContentType;
+import com.example.mediaportal.statistics.PopularContentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -22,9 +24,11 @@ import java.util.List;
 public class PodcastController {
 
     private final PodcastService podcastService;
+    private final PopularContentService popularContentService;
 
-    public PodcastController(PodcastService podcastService) {
+    public PodcastController(PodcastService podcastService, PopularContentService popularContentService) {
         this.podcastService = podcastService;
+        this.popularContentService = popularContentService;
     }
 
     @GetMapping
@@ -36,7 +40,9 @@ public class PodcastController {
     @GetMapping("/{id}")
     @Operation(summary = "Подкаст по id с эпизодами")
     public PodcastResponse getById(@PathVariable Long id) {
-        return podcastService.findById(id);
+        PodcastResponse response = podcastService.findById(id);
+        popularContentService.recordView(ContentType.PODCAST, id);
+        return response;
     }
 
     @PostMapping

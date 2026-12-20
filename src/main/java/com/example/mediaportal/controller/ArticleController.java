@@ -3,6 +3,8 @@ package com.example.mediaportal.controller;
 import com.example.mediaportal.dto.ArticleRequest;
 import com.example.mediaportal.dto.ArticleResponse;
 import com.example.mediaportal.service.ArticleService;
+import com.example.mediaportal.statistics.ContentType;
+import com.example.mediaportal.statistics.PopularContentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,9 +22,11 @@ import java.util.List;
 public class ArticleController {
 
     private final ArticleService articleService;
+    private final PopularContentService popularContentService;
 
-    public ArticleController(ArticleService articleService) {
+    public ArticleController(ArticleService articleService, PopularContentService popularContentService) {
         this.articleService = articleService;
+        this.popularContentService = popularContentService;
     }
 
     @GetMapping
@@ -34,7 +38,9 @@ public class ArticleController {
     @GetMapping("/{id}")
     @Operation(summary = "Статья по id")
     public ArticleResponse getById(@PathVariable Long id) {
-        return articleService.findById(id);
+        ArticleResponse response = articleService.findById(id);
+        popularContentService.recordView(ContentType.ARTICLE, id);
+        return response;
     }
 
     @PostMapping

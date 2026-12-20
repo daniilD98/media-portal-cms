@@ -3,6 +3,8 @@ package com.example.mediaportal.controller;
 import com.example.mediaportal.dto.VideoRequest;
 import com.example.mediaportal.dto.VideoResponse;
 import com.example.mediaportal.service.VideoService;
+import com.example.mediaportal.statistics.ContentType;
+import com.example.mediaportal.statistics.PopularContentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,9 +22,11 @@ import java.util.List;
 public class VideoController {
 
     private final VideoService videoService;
+    private final PopularContentService popularContentService;
 
-    public VideoController(VideoService videoService) {
+    public VideoController(VideoService videoService, PopularContentService popularContentService) {
         this.videoService = videoService;
+        this.popularContentService = popularContentService;
     }
 
     @GetMapping
@@ -34,7 +38,9 @@ public class VideoController {
     @GetMapping("/{id}")
     @Operation(summary = "Видео по id")
     public VideoResponse getById(@PathVariable Long id) {
-        return videoService.findById(id);
+        VideoResponse response = videoService.findById(id);
+        popularContentService.recordView(ContentType.VIDEO, id);
+        return response;
     }
 
     @PostMapping
